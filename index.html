@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Character Sorter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .choice {
+      display: inline-block;
+      width: 250px;
+      min-height: 180px;
+      margin: 20px;
+      padding: 20px;
+      border: 2px solid black;
+      cursor: pointer;
+      font-size: 24px;
+      vertical-align: top;
+    }
+
+    .choice:hover {
+      background: #eeeeee;
+    }
+
+    button {
+      font-size: 18px;
+      padding: 10px 20px;
+      margin: 10px;
+    }
+
+    #progress {
+      margin: 20px;
+      font-size: 18px;
+    }
+
+    ol {
+      display: inline-block;
+      text-align: left;
+      font-size: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Character Sorter</h1>
+
+  <div id="startScreen">
+    <p>Click start to begin ranking.</p>
+    <button onclick="startSorter()">Start</button>
+  </div>
+
+  <div id="sorter" style="display:none;">
+    <p>Choose the one you prefer.</p>
+    <div id="progress"></div>
+    <div id="left" class="choice"></div>
+    <div id="right" class="choice"></div>
+  </div>
+
+  <div id="resultScreen" style="display:none;">
+    <h2>Your Ranking</h2>
+    <ol id="results"></ol>
+    <br>
+    <button onclick="location.reload()">Restart</button>
+  </div>
+
+  <script>
+    const characters = [
+      "Character A",
+      "Character B",
+      "Character C",
+      "Character D",
+      "Character E",
+      "Character F",
+      "Character G",
+      "Character H"
+    ];
+
+    let groups = [];
+    let leftGroup = [];
+    let rightGroup = [];
+    let leftIndex = 0;
+    let rightIndex = 0;
+    let merged = [];
+    let comparisons = 0;
+
+    function startSorter() {
+      document.getElementById("startScreen").style.display = "none";
+      document.getElementById("sorter").style.display = "block";
+
+      groups = characters.map(character => [character]);
+      comparisons = 0;
+
+      nextMerge();
+    }
+
+    function nextMerge() {
+      if (groups.length === 1) {
+        showResults(groups[0]);
+        return;
+      }
+
+      leftGroup = groups.shift();
+      rightGroup = groups.shift();
+
+      if (!rightGroup) {
+        groups.push(leftGroup);
+        nextMerge();
+        return;
+      }
+
+      leftIndex = 0;
+      rightIndex = 0;
+      merged = [];
+
+      showPair();
+    }
+
+    function showPair() {
+      if (leftIndex >= leftGroup.length) {
+        merged.push(...rightGroup.slice(rightIndex));
+        groups.push(merged);
+        nextMerge();
+        return;
+      }
+
+      if (rightIndex >= rightGroup.length) {
+        merged.push(...leftGroup.slice(leftIndex));
+        groups.push(merged);
+        nextMerge();
+        return;
+      }
+
+      document.getElementById("left").textContent = leftGroup[leftIndex];
+      document.getElementById("right").textContent = rightGroup[rightIndex];
+      document.getElementById("progress").textContent = "Comparisons made: " + comparisons;
+    }
+
+    document.getElementById("left").onclick = function() {
+      merged.push(leftGroup[leftIndex]);
+      leftIndex++;
+      comparisons++;
+      showPair();
+    };
+
+    document.getElementById("right").onclick = function() {
+      merged.push(rightGroup[rightIndex]);
+      rightIndex++;
+      comparisons++;
+      showPair();
+    };
+
+    function showResults(list) {
+      document.getElementById("sorter").style.display = "none";
+      document.getElementById("resultScreen").style.display = "block";
+
+      const results = document.getElementById("results");
+      results.innerHTML = "";
+
+      list.forEach(character => {
+        const li = document.createElement("li");
+        li.textContent = character;
+        results.appendChild(li);
+      });
+    }
+  </script>
+
+</body>
+</html>
